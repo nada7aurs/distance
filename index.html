@@ -662,14 +662,12 @@
         let bornes = [];
         let editingIndex = -1;
 
-        // Éléments DOM
         const extractBtn = document.getElementById('extractBtn');
         const loading = document.getElementById('loading');
         const errorMessage = document.getElementById('errorMessage');
         const successMessage = document.getElementById('successMessage');
         const resultsContainer = document.getElementById('resultsContainer');
 
-        // Gestion du drag and drop
         const uploadArea = document.getElementById('uploadArea');
         const imageInput = document.getElementById('imageInput');
 
@@ -745,7 +743,7 @@
                 } else {
                     displayBornesTable();
                     calculateAndDisplayAllDistances();
-                    drawParcelle(); // Dessiner la parcelle après extraction
+                    drawParcelle(); 
                     resultsContainer.style.display = 'block';
                     showSuccess(`${bornes.length} bornes extraites avec succès !`);
                 }
@@ -794,7 +792,6 @@
             const lines = text.split('\n').filter(line => line.trim());
             
             lines.forEach(line => {
-                // Essayer différents patterns de parsing
                 const patterns = [
                     /(\d+\.\d+)\s+([B\(\d\.\)]+)\s+([-]?\s*\d+\.\d+)/,
                     /(\d+\.\d+)\s+([A-Z]\d+)\s+([-]?\s*\d+\.\d+)/
@@ -814,7 +811,6 @@
                     }
                 }
 
-                // Fallback: parsing par séparation d'espaces
                 const parts = line.trim().split(/\s+/);
                 if (parts.length >= 3 && !bornes.some(b => b.name === parts[1])) {
                     const x = parseFloat(parts[0]);
@@ -853,7 +849,6 @@
 
             bornes.forEach((borne, index) => {
                 if (editingIndex === index) {
-                    // Mode édition
                     tableHTML += `
                         <tr>
                             <td><strong>${borne.name}</strong></td>
@@ -870,7 +865,6 @@
                         </tr>
                     `;
                 } else {
-                    // Mode affichage
                     tableHTML += `
                         <tr>
                             <td><strong>${borne.name}</strong></td>
@@ -969,18 +963,15 @@ function saveCoordinate(index) {
             
             distancesHTML += `</tbody></table>`;
             
-            // Ajouter aussi les distances individuelles pour une meilleure lisibilité
             distancesHTML += `<h4 style="margin: 25px 0 15px 0; color: var(--primary);">Distances détaillées</h4>`;
             
             let validDistancesCount = 0;
             
-            // Calculer toutes les paires uniques (sans répétition)
             for (let i = 0; i < bornes.length; i++) {
                 for (let j = i + 1; j < bornes.length; j++) {
                     const borne1 = bornes[i];
                     const borne2 = bornes[j];
                     
-                    // Calcul de la distance euclidienne
                     const dx = borne1.x - borne2.x;
                     const dy = borne1.y - borne2.y;
                     const distance = Math.sqrt(dx * dx + dy * dy);
@@ -1008,7 +999,6 @@ function saveCoordinate(index) {
             distanceResults.innerHTML = distancesHTML;
         }
 
-        // Fonction pour dessiner la parcelle avec cotations
         function drawParcelle() {
             const canvas = document.getElementById('parcelleCanvas');
             const ctx = canvas.getContext('2d');
@@ -1022,10 +1012,8 @@ function saveCoordinate(index) {
                 return;
             }
 
-            // Effacer le canvas
             clearParcelle();
 
-            // Calculer les limites des coordonnées
             const xCoords = bornes.map(b => b.x);
             const yCoords = bornes.map(b => b.y);
             const minX = Math.min(...xCoords);
@@ -1033,17 +1021,14 @@ function saveCoordinate(index) {
             const minY = Math.min(...yCoords);
             const maxY = Math.max(...yCoords);
 
-            // Calculer les marges et l'échelle
             const margin = 80;
             const scaleX = (canvas.width - 2 * margin) / (maxX - minX || 1);
             const scaleY = (canvas.height - 2 * margin) / (maxY - minY || 1);
             const scale = Math.min(scaleX, scaleY);
 
-            // Fonction pour convertir les coordonnées réelles en coordonnées canvas
             const toCanvasX = (x) => margin + (x - minX) * scale;
             const toCanvasY = (y) => canvas.height - margin - (y - minY) * scale;
 
-            // Dessiner les lignes de la parcelle (dans l'ordre du tableau)
             ctx.beginPath();
             ctx.moveTo(toCanvasX(bornes[0].x), toCanvasY(bornes[0].y));
             
@@ -1051,7 +1036,6 @@ function saveCoordinate(index) {
                 ctx.lineTo(toCanvasX(bornes[i].x), toCanvasY(bornes[i].y));
             }
             
-            // Fermer la parcelle en reliant la dernière borne à la première
             if (bornes.length > 2) {
                 ctx.lineTo(toCanvasX(bornes[0].x), toCanvasY(bornes[0].y));
             }
@@ -1060,12 +1044,10 @@ function saveCoordinate(index) {
             ctx.lineWidth = 3;
             ctx.stroke();
 
-            // Dessiner les points des bornes et ajouter les cotations
             bornes.forEach((borne, index) => {
                 const x = toCanvasX(borne.x);
                 const y = toCanvasY(borne.y);
                 
-                // Point de la borne
                 ctx.beginPath();
                 ctx.arc(x, y, 6, 0, 2 * Math.PI);
                 ctx.fillStyle = '#e74c3c';
@@ -1074,7 +1056,6 @@ function saveCoordinate(index) {
                 ctx.lineWidth = 2;
                 ctx.stroke();
                 
-                // Étiquette de la borne
                 ctx.font = 'bold 14px Arial';
                 ctx.fillStyle = '#2c3e50';
                 ctx.textAlign = 'center';
@@ -1082,33 +1063,27 @@ function saveCoordinate(index) {
                 ctx.fillText(borne.name, x, y - 10);
             });
 
-            // Ajouter les cotations (distances entre les bornes)
             for (let i = 0; i < bornes.length; i++) {
                 const nextIndex = (i + 1) % bornes.length;
                 const borne1 = bornes[i];
                 const borne2 = bornes[nextIndex];
                 
-                // Calculer la distance
                 const dx = borne1.x - borne2.x;
                 const dy = borne1.y - borne2.y;
                 const distance = Math.sqrt(dx * dx + dy * dy).toFixed(2);
                 
-                // Coordonnées du milieu du segment
                 const midX = (toCanvasX(borne1.x) + toCanvasX(borne2.x)) / 2;
                 const midY = (toCanvasY(borne1.y) + toCanvasY(borne2.y)) / 2;
                 
-                // Angle du segment
                 const angle = Math.atan2(
                     toCanvasY(borne2.y) - toCanvasY(borne1.y),
                     toCanvasX(borne2.x) - toCanvasX(borne1.x)
                 );
                 
-                // Dessiner la cotation
                 ctx.save();
                 ctx.translate(midX, midY);
                 ctx.rotate(angle);
                 
-                // Ligne de cotation
                 ctx.beginPath();
                 ctx.moveTo(0, -15);
                 ctx.lineTo(0, 15);
@@ -1116,13 +1091,11 @@ function saveCoordinate(index) {
                 ctx.lineWidth = 1;
                 ctx.stroke();
                 
-                // Texte de la distance
                 ctx.fillStyle = '#27ae60';
                 ctx.font = 'bold 12px Arial';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 
-                // Ajuster la position du texte selon l'angle pour une meilleure lisibilité
                 if (angle > Math.PI/2 || angle < -Math.PI/2) {
                     ctx.rotate(Math.PI);
                     ctx.fillText(`${distance} m`, 0, -25);
@@ -1133,7 +1106,6 @@ function saveCoordinate(index) {
                 ctx.restore();
             }
 
-            // Ajouter une échelle
             const scaleLength = Math.max(10, Math.round((maxX - minX) / 5));
             const scaleXStart = margin;
             const scaleYStart = canvas.height - 20;
@@ -1156,13 +1128,11 @@ function downloadCoordinates() {
         return;
     }
 
-    // Créer le contenu CSV sans les noms de bornes
-    let csvContent = "X,Y\n"; // En-tête simplifié
+    let csvContent = "X,Y\n"; 
     bornes.forEach(borne => {
         csvContent += `${borne.x.toFixed(2)},${borne.y.toFixed(2)}\n`;
     });
 
-    // Créer un blob et un lien de téléchargement
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -1186,7 +1156,6 @@ function downloadCoordinates() {
             const ctx = canvas.getContext('2d');
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             
-            // Redessiner un fond blanc
             ctx.fillStyle = 'white';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
         }
@@ -1217,7 +1186,7 @@ function clearAll() {
     document.getElementById('fileInfo').style.display = 'none';
     resultsContainer.style.display = 'none';
     extractBtn.disabled = true;
-    document.getElementById('downloadBtn').disabled = true; // Ajoutez cette ligne
+    document.getElementById('downloadBtn').disabled = true; 
     hideError();
     hideSuccess();
     currentImageFile = null;
@@ -1226,10 +1195,10 @@ function clearAll() {
     clearParcelle();
 }
 
-        // Initialiser le canvas au chargement
         window.onload = function() {
             clearParcelle();
         };
     </script>
 </body>
 </html>
+
