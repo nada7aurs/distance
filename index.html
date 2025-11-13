@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculateur de Distances Topographiques</title>
+    <link rel="icon" href="./AURS.jfif" type="image/jpeg">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #34495e;
+            --accent: #3498db;
+            --success: #27ae60;
+            --warning: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 30px;
+            text-align: center;
+            border-bottom: 1px solid #bdc3c7;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+        .header-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+}
+
+.header-logo {
+    width: 60px;
+    height: 60px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 2px solid white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.header-text {
+    text-align: left;
+}
+
+@media (max-width: 768px) {
+    .header-content {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .header-logo {
+        width: 50px;
+        height: 50px;
+    }
+}
+
+        .content {
+            padding: 30px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .upload-section {
+            background: var(--light);
+            padding: 25px;
+            border-radius: var(--border-radius);
+            border: 2px dashed #bdc3c7;
+            transition: var(--transition);
+        }
+
+        .upload-section:hover {
+            border-color: var(--accent);
+        }
+
+        .upload-area {
+            text-align: center;
+            padding: 40px 20px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .upload-area:hover {
+            transform: translateY(-2px);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: var(--accent);
+        }
+
+        .image-preview {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            display: none;
+            margin: 20px auto;
+            border: 1px solid #ddd;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #219653;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .results-section {
+            background: var(--light);
+            padding: 25px;
+            border-radius: var(--border-radius);
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            color: var(--primary);
+            font-weight: 600;
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 10px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--accent);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: #ffeaea;
+            color: var(--warning);
+            padding: 15px;
+            border-radius: var(--border-radius);
+            border-left: 4px solid var(--warning);
+            margin: 15px 0;
+            display: none;
+            font-weight: 500;
+        }
+
+        .success-message {
+            background: #e8f6ef;
+            color: var(--success);
+            padding: 15px;
+            border-radius: var(--border-radius);
+            border-left: 4px solid var(--success);
+            margin: 15px 0;
+            display: none;
+            font-weight: 500;
+        }
+
+        .results-container {
+            display: none;
+        }
+
+        .result-card {
+            background: white;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+            box-shadow: var(--box-shadow);
+            border-left: 4px solid var(--success);
+        }
+
+        .result-card h4 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .bornes-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            background: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            font-size: 0.9rem;
+        }
+
+        .bornes-table th {
+            background: var(--primary);
+            color: white;
+            padding: 12px 8px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .bornes-table td {
+            padding: 10px 8px;
+            text-align: center;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .bornes-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .coordinate-input {
+            width: 80px;
+            padding: 4px 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 0.85rem;
+        }
+
+        .coordinate-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+
+        .edit-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            margin-left: 5px;
+        }
+
+        .edit-btn:hover {
+            background: #2980b9;
+        }
+
+        .save-btn {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            margin-left: 5px;
+        }
+
+        .save-btn:hover {
+            background: #219653;
+        }
+
+        .cancel-btn {
+            background: #95a5a6;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            margin-left: 5px;
+        }
+
+        .cancel-btn:hover {
+            background: #7f8c8d;
+        }
+
+        .distance-results {
+            margin-top: 15px;
+        }
+
+        .distance-item {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: var(--border-radius);
+            border: 1px solid #ddd;
+            transition: var(--transition);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .distance-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border-color: var(--accent);
+        }
+
+        .distance-value {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 10px 0;
+            text-align: center;
+        }
+
+        .bornes-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 15px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: var(--border-radius);
+            border: 1px solid #ddd;
+        }
+
+        .borne {
+            text-align: center;
+            flex: 1;
+            padding: 10px;
+        }
+
+        .borne-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .borne-coords {
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            font-family: 'Courier New', monospace;
+        }
+
+        .separator {
+            font-size: 1.2rem;
+            color: var(--accent);
+            font-weight: 600;
+            margin: 0 15px;
+        }
+
+        .formula {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: var(--border-radius);
+            margin: 15px 0;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            border: 1px solid #ddd;
+            font-size: 0.9rem;
+            color: var(--primary);
+        }
+
+        .file-info {
+            background: white;
+            padding: 12px 15px;
+            border-radius: var(--border-radius);
+            margin: 10px 0;
+            font-size: 0.85rem;
+            border: 1px solid #ddd;
+            font-family: 'Courier New', monospace;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 30px;
+            color: #7f8c8d;
+            font-style: italic;
+            background: #f8f9fa;
+            border-radius: var(--border-radius);
+            border: 1px solid #ddd;
+        }
+
+        .distance-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .distance-borns {
+            font-size: 1rem;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .manual-controls {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: var(--border-radius);
+            border: 1px solid #ddd;
+        }
+
+        .distance-matrix {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            background: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            font-size: 0.85rem;
+        }
+
+        .distance-matrix th {
+            background: var(--primary);
+            color: white;
+            padding: 10px 6px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .distance-matrix td {
+            padding: 8px 6px;
+            text-align: center;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .distance-matrix tr:hover {
+            background: #f8f9fa;
+        }
+
+        .matrix-cell {
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        .matrix-header {
+            background: var(--secondary) !important;
+            font-weight: 600;
+        }
+
+        /* Styles pour le dessin de la parcelle */
+        .parcelle-container {
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        #parcelleCanvas {
+            max-width: 100%;
+            border: 2px solid var(--primary);
+            border-radius: var(--border-radius);
+            background: white;
+            box-shadow: var(--box-shadow);
+            margin: 15px 0;
+        }
+
+        .parcelle-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .parcelle-info {
+            background: #e8f4fd;
+            padding: 12px 15px;
+            border-radius: var(--border-radius);
+            margin: 10px 0;
+            font-size: 0.9rem;
+            border: 1px solid var(--accent);
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+<div class="header">
+    <div class="header-content">
+        
+        <img src="./AURS.jfif" alt="Logo" class="header-logo">
+        <div class="header-text">
+            <h1>Calculateur de Distances Topographiques</h1>
+            <p>Extraction automatique des coordonnées et calcul des distances entre toutes les bornes</p>
+        </div>
+    </div>
+</div>
+
+        <div class="content">
+            <div class="upload-section">
+                <h2 class="section-title">Importation d'image</h2>
+                
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">+</div>
+                    <h3>Glissez-déposez votre image de tableau</h3>
+                    <p>ou cliquez pour sélectionner un fichier</p>
+                    <input type="file" id="imageInput" accept="image/*" style="display: none;">
+                </div>
+
+                <img id="imagePreview" class="image-preview" alt="Aperçu de l'image">
+
+                <div class="file-info" id="fileInfo" style="display: none;"></div>
+
+                <div class="controls">
+                    <button class="btn btn-primary" onclick="extractCoordinates()" id="extractBtn" disabled>
+                        <span>Extraire et calculer</span>
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearAll()">
+                        <span>Effacer tout</span>
+                    </button>
+                </div>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Analyse OCR en cours...</p>
+                </div>
+
+                <div class="error-message" id="errorMessage"></div>
+                <div class="success-message" id="successMessage"></div>
+
+                <!-- Section du dessin de la parcelle déplacée ici -->
+                <div class="parcelle-container">
+                    <h3 class="section-title">Dessin de la parcelle</h3>
+                    <div class="parcelle-info">
+                        La parcelle est dessinée en reliant les bornes dans l'ordre du tableau scanné avec les cotations des distances.
+                    </div>
+                    <canvas id="parcelleCanvas" width="600" height="400"></canvas>
+                    <div class="parcelle-controls">
+                        <button class="btn btn-primary" onclick="drawParcelle()">
+                            <span>Redessiner la parcelle</span>
+                        </button>
+                        <button class="btn btn-secondary" onclick="clearParcelle()">
+                            <span>Effacer le dessin</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="results-section">
+                <h2 class="section-title">Résultats</h2>
+                
+                <div class="results-container" id="resultsContainer">
+                    <div class="result-card">
+                        <h4>Bornes extraites</h4>
+                        <div class="manual-controls">
+                            <p><strong>Modification manuelle :</strong> Cliquez sur "Modifier" pour changer les coordonnées, puis "Sauvegarder" pour recalculer les distances.</p>
+                        </div>
+                        <div id="bornesTableContainer"></div>
+                    </div>
+
+                    <div class="result-card">
+    <h4>Téléchargement des coordonnées</h4>
+    <div class="manual-controls">
+        <p><strong>Export des données :</strong> Téléchargez les coordonnées des bornes au format CSV pour une utilisation dans d'autres logiciels.</p>
+    </div>
+    <div class="controls">
+        <button class="btn btn-success" onclick="downloadCoordinates()" id="downloadBtn" disabled>
+            <span>Télécharger les coordonnées (CSV)</span>
+        </button>
+    </div>
+                        <h4>Distances entre toutes les bornes</h4>
+                        <div class="formula">
+                            d(M₁, M₂) = √[(x₁ - x₂)² + (y₁ - y₂)²]
+                        </div>
+                        <div class="distance-results" id="distanceResults"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_KEY = "K85781488688957";
+        let currentImageFile = null;
+        let bornes = [];
+        let editingIndex = -1;
+
+        // Éléments DOM
+        const extractBtn = document.getElementById('extractBtn');
+        const loading = document.getElementById('loading');
+        const errorMessage = document.getElementById('errorMessage');
+        const successMessage = document.getElementById('successMessage');
+        const resultsContainer = document.getElementById('resultsContainer');
+
+        // Gestion du drag and drop
+        const uploadArea = document.getElementById('uploadArea');
+        const imageInput = document.getElementById('imageInput');
+
+        uploadArea.addEventListener('click', () => imageInput.click());
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.backgroundColor = '#e8f4fd';
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.style.backgroundColor = '';
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.backgroundColor = '';
+            const files = e.dataTransfer.files;
+            if (files.length > 0 && files[0].type.startsWith('image/')) {
+                handleImageFile(files[0]);
+            }
+        });
+
+        imageInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) {
+                handleImageFile(e.target.files[0]);
+            }
+        });
+
+        function handleImageFile(file) {
+            currentImageFile = file;
+            
+            const fileInfo = document.getElementById('fileInfo');
+            fileInfo.innerHTML = `
+                <strong>Fichier:</strong> ${file.name}<br>
+                <strong>Taille:</strong> ${(file.size / 1024).toFixed(2)} KB<br>
+                <strong>Type:</strong> ${file.type}
+            `;
+            fileInfo.style.display = 'block';
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const imagePreview = document.getElementById('imagePreview');
+                imagePreview.src = e.target.result;
+                imagePreview.style.display = 'block';
+                extractBtn.disabled = false;
+                hideError();
+                hideSuccess();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function extractCoordinates() {
+            if (!currentImageFile) {
+                showError("Veuillez sélectionner une image");
+                return;
+            }
+
+            extractBtn.disabled = true;
+            loading.style.display = 'block';
+            hideError();
+            hideSuccess();
+            resultsContainer.style.display = 'none';
+
+            try {
+                const text = await callOCRSpaceAPI(currentImageFile);
+                bornes = parseBornesFromText(text);
+                document.getElementById('downloadBtn').disabled = bornes.length === 0;
+
+                
+                if (bornes.length === 0) {
+                    showError("Aucune borne détectée. Vérifiez que l'image contient un tableau de coordonnées.");
+                } else {
+                    displayBornesTable();
+                    calculateAndDisplayAllDistances();
+                    drawParcelle(); // Dessiner la parcelle après extraction
+                    resultsContainer.style.display = 'block';
+                    showSuccess(`${bornes.length} bornes extraites avec succès !`);
+                }
+            } catch (error) {
+                showError("Erreur: " + error.message);
+                console.error("Détails:", error);
+            } finally {
+                extractBtn.disabled = false;
+                loading.style.display = 'none';
+            }
+        }
+
+        async function callOCRSpaceAPI(imageFile) {
+            const formData = new FormData();
+            formData.append('apikey', API_KEY);
+            formData.append('file', imageFile);
+            formData.append('language', 'fre');
+            formData.append('isOverlayRequired', 'false');
+            formData.append('OCREngine', '2');
+            formData.append('scale', 'true');
+            formData.append('isTable', 'true');
+            formData.append('detectOrientation', 'true');
+
+            const response = await fetch('https://api.ocr.space/parse/image', {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+            
+            if (data.IsErroredOnProcessing) {
+                throw new Error("OCR.space: " + data.ErrorMessage);
+            }
+
+            if (!data.ParsedResults || data.ParsedResults.length === 0) {
+                throw new Error("Aucun texte détecté dans l'image");
+            }
+
+            return data.ParsedResults[0].ParsedText;
+        }
+
+        function parseBornesFromText(text) {
+            if (!text) return [];
+
+            const bornes = [];
+            const lines = text.split('\n').filter(line => line.trim());
+            
+            lines.forEach(line => {
+                // Essayer différents patterns de parsing
+                const patterns = [
+                    /(\d+\.\d+)\s+([B\(\d\.\)]+)\s+([-]?\s*\d+\.\d+)/,
+                    /(\d+\.\d+)\s+([A-Z]\d+)\s+([-]?\s*\d+\.\d+)/
+                ];
+
+                for (let pattern of patterns) {
+                    const match = line.match(pattern);
+                    if (match) {
+                        const x = parseFloat(match[1]);
+                        const borne = match[2].trim();
+                        const y = parseFloat(match[3].replace(/\s+/g, ''));
+                        
+                        if (!isNaN(x) && !isNaN(y)) {
+                            bornes.push({ name: borne, x: x, y: y });
+                            break;
+                        }
+                    }
+                }
+
+                // Fallback: parsing par séparation d'espaces
+                const parts = line.trim().split(/\s+/);
+                if (parts.length >= 3 && !bornes.some(b => b.name === parts[1])) {
+                    const x = parseFloat(parts[0]);
+                    const borne = parts[1];
+                    const y = parseFloat(parts[2]);
+                    
+                    if (!isNaN(x) && !isNaN(y) && borne && borne.match(/[B\d]/)) {
+                        bornes.push({ name: borne, x: x, y: y });
+                    }
+                }
+            });
+
+            return bornes;
+        }
+
+        function displayBornesTable() {
+            const container = document.getElementById('bornesTableContainer');
+            
+            if (bornes.length === 0) {
+                container.innerHTML = '<div class="no-data">Aucune borne détectée dans l\'image</div>';
+                return;
+            }
+
+            let tableHTML = `
+                <table class="bornes-table">
+                    <thead>
+                        <tr>
+                            <th>Borne</th>
+                            <th>Coordonnée X</th>
+                            <th>Coordonnée Y</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            bornes.forEach((borne, index) => {
+                if (editingIndex === index) {
+                    // Mode édition
+                    tableHTML += `
+                        <tr>
+                            <td><strong>${borne.name}</strong></td>
+                            <td>
+                                <input type="number" step="0.01" class="coordinate-input" id="editX_${index}" value="${borne.x.toFixed(2)}">
+                            </td>
+                            <td>
+                                <input type="number" step="0.01" class="coordinate-input" id="editY_${index}" value="${borne.y.toFixed(2)}">
+                            </td>
+                            <td>
+                                <button class="save-btn" onclick="saveCoordinate(${index})">Sauvegarder</button>
+                                <button class="cancel-btn" onclick="cancelEdit()">Annuler</button>
+                            </td>
+                        </tr>
+                    `;
+                } else {
+                    // Mode affichage
+                    tableHTML += `
+                        <tr>
+                            <td><strong>${borne.name}</strong></td>
+                            <td>${borne.x.toFixed(2)}</td>
+                            <td>${borne.y.toFixed(2)}</td>
+                            <td>
+                                <button class="edit-btn" onclick="editCoordinate(${index})">Modifier</button>
+                            </td>
+                        </tr>
+                    `;
+                }
+            });
+
+            tableHTML += '</tbody></table>';
+            container.innerHTML = tableHTML;
+        }
+
+        function editCoordinate(index) {
+            editingIndex = index;
+            displayBornesTable();
+        }
+
+function saveCoordinate(index) {
+    const newX = parseFloat(document.getElementById(`editX_${index}`).value);
+    const newY = parseFloat(document.getElementById(`editY_${index}`).value);
+    
+    if (isNaN(newX) || isNaN(newY)) {
+        showError("Veuillez entrer des coordonnées valides");
+        return;
+    }
+
+    bornes[index].x = newX;
+    bornes[index].y = newY;
+    editingIndex = -1;
+    
+    displayBornesTable();
+    calculateAndDisplayAllDistances();
+    drawParcelle();
+    document.getElementById('downloadBtn').disabled = bornes.length === 0; // Ajoutez cette ligne
+    showSuccess("Coordonnées modifiées avec succès ! Les distances ont été recalculées.");
+}
+
+        function cancelEdit() {
+            editingIndex = -1;
+            displayBornesTable();
+        }
+
+        function calculateAndDisplayAllDistances() {
+            const distanceResults = document.getElementById('distanceResults');
+            
+            if (bornes.length < 2) {
+                distanceResults.innerHTML = `
+                    <div class="no-data">
+                        Au moins 2 bornes sont nécessaires pour calculer les distances
+                    </div>
+                `;
+                return;
+            }
+
+            // Calculer toutes les distances entre toutes les paires de bornes
+            let distancesHTML = '';
+            
+            // Créer une matrice des distances
+            distancesHTML += `
+                <h4 style="margin-bottom: 15px; color: var(--primary);">Matrice des distances (en mètres)</h4>
+                <table class="distance-matrix">
+                    <thead>
+                        <tr>
+                            <th class="matrix-header">Borne</th>
+            `;
+            
+            // En-têtes de colonnes
+            bornes.forEach(borne => {
+                distancesHTML += `<th class="matrix-header">${borne.name}</th>`;
+            });
+            
+            distancesHTML += `</tr></thead><tbody>`;
+            
+            // Corps de la matrice
+            bornes.forEach((borne1, i) => {
+                distancesHTML += `<tr><td class="matrix-header">${borne1.name}</td>`;
+                
+                bornes.forEach((borne2, j) => {
+                    if (i === j) {
+                        distancesHTML += `<td class="matrix-cell" style="background-color: #f8f9fa;">-</td>`;
+                    } else {
+                        const dx = borne1.x - borne2.x;
+                        const dy = borne1.y - borne2.y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        distancesHTML += `<td class="matrix-cell">${distance.toFixed(2)}</td>`;
+                    }
+                });
+                
+                distancesHTML += `</tr>`;
+            });
+            
+            distancesHTML += `</tbody></table>`;
+            
+            // Ajouter aussi les distances individuelles pour une meilleure lisibilité
+            distancesHTML += `<h4 style="margin: 25px 0 15px 0; color: var(--primary);">Distances détaillées</h4>`;
+            
+            let validDistancesCount = 0;
+            
+            // Calculer toutes les paires uniques (sans répétition)
+            for (let i = 0; i < bornes.length; i++) {
+                for (let j = i + 1; j < bornes.length; j++) {
+                    const borne1 = bornes[i];
+                    const borne2 = bornes[j];
+                    
+                    // Calcul de la distance euclidienne
+                    const dx = borne1.x - borne2.x;
+                    const dy = borne1.y - borne2.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    validDistancesCount++;
+                    distancesHTML += `
+                        <div class="distance-item">
+                            <div class="distance-header">
+                                <div class="distance-borns">${borne1.name} → ${borne2.name}</div>
+                            </div>
+                            <div class="distance-value">${distance.toFixed(2)} m</div>
+                        </div>
+                    `;
+                }
+            }
+
+            if (validDistancesCount === 0) {
+                distancesHTML = `
+                    <div class="no-data">
+                        Aucune distance entre bornes trouvée
+                    </div>
+                `;
+            }
+
+            distanceResults.innerHTML = distancesHTML;
+        }
+
+        // Fonction pour dessiner la parcelle avec cotations
+        function drawParcelle() {
+            const canvas = document.getElementById('parcelleCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            if (bornes.length < 2) {
+                clearParcelle();
+                ctx.font = '16px Arial';
+                ctx.fillStyle = '#7f8c8d';
+                ctx.textAlign = 'center';
+                ctx.fillText('Au moins 2 bornes sont nécessaires pour dessiner la parcelle', canvas.width / 2, canvas.height / 2);
+                return;
+            }
+
+            // Effacer le canvas
+            clearParcelle();
+
+            // Calculer les limites des coordonnées
+            const xCoords = bornes.map(b => b.x);
+            const yCoords = bornes.map(b => b.y);
+            const minX = Math.min(...xCoords);
+            const maxX = Math.max(...xCoords);
+            const minY = Math.min(...yCoords);
+            const maxY = Math.max(...yCoords);
+
+            // Calculer les marges et l'échelle
+            const margin = 80;
+            const scaleX = (canvas.width - 2 * margin) / (maxX - minX || 1);
+            const scaleY = (canvas.height - 2 * margin) / (maxY - minY || 1);
+            const scale = Math.min(scaleX, scaleY);
+
+            // Fonction pour convertir les coordonnées réelles en coordonnées canvas
+            const toCanvasX = (x) => margin + (x - minX) * scale;
+            const toCanvasY = (y) => canvas.height - margin - (y - minY) * scale;
+
+            // Dessiner les lignes de la parcelle (dans l'ordre du tableau)
+            ctx.beginPath();
+            ctx.moveTo(toCanvasX(bornes[0].x), toCanvasY(bornes[0].y));
+            
+            for (let i = 1; i < bornes.length; i++) {
+                ctx.lineTo(toCanvasX(bornes[i].x), toCanvasY(bornes[i].y));
+            }
+            
+            // Fermer la parcelle en reliant la dernière borne à la première
+            if (bornes.length > 2) {
+                ctx.lineTo(toCanvasX(bornes[0].x), toCanvasY(bornes[0].y));
+            }
+            
+            ctx.strokeStyle = '#3498db';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // Dessiner les points des bornes et ajouter les cotations
+            bornes.forEach((borne, index) => {
+                const x = toCanvasX(borne.x);
+                const y = toCanvasY(borne.y);
+                
+                // Point de la borne
+                ctx.beginPath();
+                ctx.arc(x, y, 6, 0, 2 * Math.PI);
+                ctx.fillStyle = '#e74c3c';
+                ctx.fill();
+                ctx.strokeStyle = '#c0392b';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                
+                // Étiquette de la borne
+                ctx.font = 'bold 14px Arial';
+                ctx.fillStyle = '#2c3e50';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'bottom';
+                ctx.fillText(borne.name, x, y - 10);
+            });
+
+            // Ajouter les cotations (distances entre les bornes)
+            for (let i = 0; i < bornes.length; i++) {
+                const nextIndex = (i + 1) % bornes.length;
+                const borne1 = bornes[i];
+                const borne2 = bornes[nextIndex];
+                
+                // Calculer la distance
+                const dx = borne1.x - borne2.x;
+                const dy = borne1.y - borne2.y;
+                const distance = Math.sqrt(dx * dx + dy * dy).toFixed(2);
+                
+                // Coordonnées du milieu du segment
+                const midX = (toCanvasX(borne1.x) + toCanvasX(borne2.x)) / 2;
+                const midY = (toCanvasY(borne1.y) + toCanvasY(borne2.y)) / 2;
+                
+                // Angle du segment
+                const angle = Math.atan2(
+                    toCanvasY(borne2.y) - toCanvasY(borne1.y),
+                    toCanvasX(borne2.x) - toCanvasX(borne1.x)
+                );
+                
+                // Dessiner la cotation
+                ctx.save();
+                ctx.translate(midX, midY);
+                ctx.rotate(angle);
+                
+                // Ligne de cotation
+                ctx.beginPath();
+                ctx.moveTo(0, -15);
+                ctx.lineTo(0, 15);
+                ctx.strokeStyle = '#27ae60';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+                
+                // Texte de la distance
+                ctx.fillStyle = '#27ae60';
+                ctx.font = 'bold 12px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                
+                // Ajuster la position du texte selon l'angle pour une meilleure lisibilité
+                if (angle > Math.PI/2 || angle < -Math.PI/2) {
+                    ctx.rotate(Math.PI);
+                    ctx.fillText(`${distance} m`, 0, -25);
+                } else {
+                    ctx.fillText(`${distance} m`, 0, 25);
+                }
+                
+                ctx.restore();
+            }
+
+            // Ajouter une échelle
+            const scaleLength = Math.max(10, Math.round((maxX - minX) / 5));
+            const scaleXStart = margin;
+            const scaleYStart = canvas.height - 20;
+            
+            ctx.beginPath();
+            ctx.moveTo(scaleXStart, scaleYStart);
+            ctx.lineTo(scaleXStart + scaleLength * scale, scaleYStart);
+            ctx.strokeStyle = '#2c3e50';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            ctx.font = '12px Arial';
+            ctx.fillStyle = '#2c3e50';
+            ctx.textAlign = 'center';
+            ctx.fillText(`${scaleLength} m`, scaleXStart + (scaleLength * scale) / 2, scaleYStart - 5);
+        }
+function downloadCoordinates() {
+    if (bornes.length === 0) {
+        showError("Aucune coordonnée à télécharger");
+        return;
+    }
+
+    // Créer le contenu CSV sans les noms de bornes
+    let csvContent = "X,Y\n"; // En-tête simplifié
+    bornes.forEach(borne => {
+        csvContent += `${borne.x.toFixed(2)},${borne.y.toFixed(2)}\n`;
+    });
+
+    // Créer un blob et un lien de téléchargement
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+    
+    link.setAttribute('href', url);
+    link.setAttribute('download', `coordonnees_${timestamp}.csv`);
+    link.style.visibility = 'hidden';
+    
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    
+    showSuccess(`Fichier CSV téléchargé avec ${bornes.length} coordonnées`);
+}
+
+
+        function clearParcelle() {
+            const canvas = document.getElementById('parcelleCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Redessiner un fond blanc
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+            hideSuccess();
+        }
+
+        function showSuccess(message) {
+            successMessage.textContent = message;
+            successMessage.style.display = 'block';
+            hideError();
+        }
+
+        function hideError() {
+            errorMessage.style.display = 'none';
+        }
+
+        function hideSuccess() {
+            successMessage.style.display = 'none';
+        }
+
+function clearAll() {
+    imageInput.value = '';
+    document.getElementById('imagePreview').style.display = 'none';
+    document.getElementById('fileInfo').style.display = 'none';
+    resultsContainer.style.display = 'none';
+    extractBtn.disabled = true;
+    document.getElementById('downloadBtn').disabled = true; // Ajoutez cette ligne
+    hideError();
+    hideSuccess();
+    currentImageFile = null;
+    bornes = [];
+    editingIndex = -1;
+    clearParcelle();
+}
+
+        // Initialiser le canvas au chargement
+        window.onload = function() {
+            clearParcelle();
+        };
+    </script>
+</body>
+</html>
